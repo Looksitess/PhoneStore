@@ -1,28 +1,34 @@
-# PhoneStore
+# PhoneStore — магазин телефонов
 
-Початковий адаптивний сайт магазину смартфонів.
+Основа интерфейса импортирована из Atelier (автор: Tahir Mehmood):
+https://github.com/TahirPK007/ecommerce-store
 
-## Уже додано
-- Головна сторінка та адаптивний дизайн.
-- Каталог з пошуком, категоріями та сортуванням.
-- Кошик у браузері.
-- Підключення каталогу до таблиць Supabase: categories, products, product_images.
-- У базі вже налаштоване публічне читання лише активних категорій і товарів.
+В исходном README автор обозначает проект как MIT. Файл LICENSE добавлен с сохранением авторства.
 
-## Підключення Supabase
-1. Відкрий проєкт: https://supabase.com/dashboard/project/qqkyfshavxsvcsgqpwcr
-2. Перейди в Project Settings → API Keys.
-3. Скопіюй саме Publishable key.
-4. Встав його в SUPABASE_PUBLISHABLE_KEY у файлі config.js.
+## ВАЖНО: этап переноса
 
-Не вставляй у фронтенд service_role або secret key.
+Этот код пока является исходной заготовкой. Он **не готов к публикации и приёму заказов**.
 
-## Товари
-Додавай категорії в categories, смартфони в products (is_active = true), фото — в product_images. Зараз каталог порожній.
+- Не запускайте SQL-файлы из папки `supabase/`: они описывают чужую схему.
+- Не добавляйте Stripe-ключи и не включайте оплату Stripe.
+- Не используйте этот branch как production.
+- Существующая база PhoneStore должна быть сохранена: `products`, `categories`, `product_images`, `orders`, `order_items`, `profiles` и связанные таблицы.
+- Дальше адаптируются запросы и типы под существующую схему, украинский язык, гривну, телефоны и LiqPay test.
 
-## Оплата
-Edge Function liqpay-test вже розгорнута в тестовому режимі, але ще не пройдена наскрізна перевірка. Кнопка оформления заказа пока отключена до проверки авторизации, политик заказов и sandbox callback. Реальные ключи в GitHub не добавлять.
+## Технологии
 
-## GitHub Pages
-В Settings → Pages выбери Deploy from a branch, branch main, folder /(root), затем Save.
-После публикации адрес: https://looksitess.github.io/PhoneStore/
+Next.js 14, TypeScript, Tailwind CSS, Supabase.
+
+## Локальный запуск
+
+После адаптации:
+```bash
+npm install
+npm run dev
+```
+
+Для развёртывания нужен хостинг Next.js (например, Vercel). GitHub Pages не поддерживает серверные маршруты Next.js.
+
+## Авторство и лицензия
+
+Исходный проект Atelier — Tahir Mehmood. README исходного репозитория указывает лицензию MIT. См. файл LICENSE.
