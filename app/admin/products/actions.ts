@@ -1,74 +1,9 @@
 "use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-
-type ActionState = { error?: string } | void;
-
-function parseForm(formData: FormData) {
-  return {
-    name: String(formData.get("name") ?? "").trim(),
-    price: Number(formData.get("price") ?? 0),
-    category: String(formData.get("category") ?? "Men"),
-    description: String(formData.get("description") ?? "").trim(),
-    image: String(formData.get("image") ?? "").trim(),
-    featured: formData.get("featured") === "on",
-  };
-}
-
-export async function createProduct(
-  _prev: ActionState,
-  formData: FormData
-): Promise<ActionState> {
-  const supabase = createClient();
-  if (!supabase) return { error: "Database not configured." };
-
-  const values = parseForm(formData);
-  if (!values.name || values.price <= 0) {
-    return { error: "Name and a price greater than 0 are required." };
-  }
-
-  const { error } = await supabase.from("products").insert(values);
-  if (error) return { error: error.message };
-
-  revalidatePath("/admin/products");
-  revalidatePath("/products");
-  redirect("/admin/products");
-}
-
-export async function updateProduct(
-  _prev: ActionState,
-  formData: FormData
-): Promise<ActionState> {
-  const supabase = createClient();
-  if (!supabase) return { error: "Database not configured." };
-
-  const id = String(formData.get("id") ?? "");
-  if (!id) return { error: "Missing product id." };
-
-  const values = parseForm(formData);
-  if (!values.name || values.price <= 0) {
-    return { error: "Name and a price greater than 0 are required." };
-  }
-
-  const { error } = await supabase.from("products").update(values).eq("id", id);
-  if (error) return { error: error.message };
-
-  revalidatePath("/admin/products");
-  revalidatePath("/products");
-  revalidatePath(`/products/${id}`);
-  redirect("/admin/products");
-}
-
-export async function deleteProduct(formData: FormData): Promise<void> {
-  const supabase = createClient();
-  if (!supabase) return;
-
-  const id = String(formData.get("id") ?? "");
-  if (!id) return;
-
-  await supabase.from("products").delete().eq("id", id);
-  revalidatePath("/admin/products");
-  revalidatePath("/products");
-}
+import{revalidatePath}from"next/cache";import{redirect}from"next/navigation";import{createClient}from"@/lib/supabase/server";
+type State={error?:string}|void;
+async function admin(){const s=createClient();if(!s)return null;const{data:{user}}=await s.auth.getUser();if(!user)return null;const{data:p}=await s.from("profiles").select("role").eq("id",user.id).maybeSingle();return p?.role==="admin"?s:null;}
+function slug(v:string){const m:Record<string,string>={а:"a",б:"b",в:"v",г:"h",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"y",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"};return v.toLowerCase().replace(/[а-яё]/g,c=>m[c]??c).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Date.now().toString(36);}
+function parse(f:FormData){return{name:String(f.get("name")??"").trim(),brand:String(f.get("brand")??"").trim(),model:String(f.get("model")??"").trim(),price:Number(f.get("price")??0),stock_quantity:Math.max(0,Math.floor(Number(f.get("stock_quantity")??0))),category_id:String(f.get("category_id")??""),description:String(f.get("description")??"").trim(),sku:String(f.get("sku")??"").trim()||null,image:String(f.get("image")??"").trim(),is_featured:f.get("is_featured")==="on",is_active:f.get("is_active")==="on"};}
+export async function createProduct(_p:State,f:FormData):Promise<State>{const s=await admin();if(!s)return{error:"Нет доступа к админ-панели."};const v=parse(f);if(!v.name||!v.category_id||!Number.isFinite(v.price)||v.price<=0)return{error:"Укажите название, категорию и цену больше нуля."};const{image,...values}=v;const{data,error}=await s.from("products").insert({...values,slug:slug(v.brand?v.brand+" "+v.name:v.name)}).select("id").single();if(error||!data)return{error:error?.message??"Не удалось создать товар."};if(image){const{error:e}=await s.from("product_images").insert({product_id:data.id,image_url:image,alt_text:v.name,sort_order:0});if(e)return{error:"Товар создан, фото не добавлено: "+e.message};}revalidatePath("/");revalidatePath("/products");revalidatePath("/admin/products");redirect("/admin/products");}
+export async function updateProduct(_p:State,f:FormData):Promise<State>{const s=await admin();if(!s)return{error:"Нет доступа к админ-панели."};const id=String(f.get("id")??"");if(!id)return{error:"Не указан товар."};const v=parse(f);if(!v.name||!v.category_id||!Number.isFinite(v.price)||v.price<=0)return{error:"Укажите название, категорию и цену больше нуля."};const{image,...values}=v;const{error}=await s.from("products").update(values).eq("id",id);if(error)return{error:error.message};const{error:de}=await s.from("product_images").delete().eq("product_id",id);if(de)return{error:de.message};if(image){const{error:e}=await s.from("product_images").insert({product_id:id,image_url:image,alt_text:v.name,sort_order:0});if(e)return{error:e.message};}revalidatePath("/");revalidatePath("/products");revalidatePath("/admin/products");revalidatePath("/products/"+id);redirect("/admin/products");}
+export async function deleteProduct(f:FormData){const s=await admin();if(!s)return;const id=String(f.get("id")??"");if(id)await s.from("products").update({is_active:false}).eq("id",id);revalidatePath("/");revalidatePath("/products");revalidatePath("/admin/products");}

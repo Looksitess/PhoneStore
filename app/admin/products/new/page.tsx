@@ -1,15 +1,1 @@
-import ProductForm from "../ProductForm";
-import { createProduct } from "../actions";
-
-export const dynamic = "force-dynamic";
-
-export default function NewProductPage() {
-  return (
-    <div>
-      <h1 className="font-serif text-3xl font-bold">Add product</h1>
-      <div className="mt-8">
-        <ProductForm action={createProduct} submitLabel="Create product" />
-      </div>
-    </div>
-  );
-}
+import ProductForm from"../ProductForm";import{createProduct}from"../actions";import{getCategories}from"@/lib/data";export const dynamic="force-dynamic";export default async function NewProductPage(){const categories=await getCategories();return<div><h1 className="font-serif text-3xl font-bold">Добавить товар</h1><div className="mt-8"><ProductForm action={createProduct} categories={categories} submitLabel="Создать товар"/></div></div>}
