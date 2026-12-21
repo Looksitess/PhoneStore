@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>Адмін-панель — PhoneStore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="./">P <span>PhoneStore</span></a><a href="./" class="back">← На сайт</a></header>
+<main class="wrap">
+<section id="login-card" class="login-card">
+  <p class="eyebrow">ЗАХИЩЕНИЙ ДОСТУП</p><h1>Адмін-панель</h1><p class="muted">Увійдіть до облікового запису адміністратора.</p>
+  <form id="login-form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Увійти</button></form>
+  <p id="login-message" class="message" role="status"></p><p class="hint">Реєстрація адміністраторів через сайт вимкнена.</p>
+</section>
+<section id="dashboard" hidden>
+  <div class="dash-head"><div><p class="eyebrow">КЕРУВАННЯ МАГАЗИНОМ</p><h1>Адмін-панель</h1><p id="admin-email" class="muted"></p></div><button id="logout" class="btn secondary">Вийти</button></div>
+  <div class="tabs"><button class="tab active" data-tab="products">Товари</button><button class="tab" data-tab="orders">Замовлення</button></div>
+  <section id="products-panel" class="panel">
+    <div class="section-head"><div><h2>Товари</h2><p class="muted">Додавайте моделі та змінюйте каталог.</p></div><button id="new-product" class="btn primary">＋ Додати товар</button></div>
+    <form id="product-form" class="product-form" hidden>
+      <h3 id="form-title">Новий товар</h3><input type="hidden" id="product-id">
+      <div class="form-grid">
+        <label>Назва товару<input id="p-name" required maxlength="140" placeholder="Apple iPhone 16"></label>
+        <label>Бренд<input id="p-brand" maxlength="80" placeholder="Apple"></label>
+        <label>Модель<input id="p-model" maxlength="100" placeholder="iPhone 16 128GB"></label>
+        <label>Категорія<select id="p-category"><option value="">Без категорії</option></select></label>
+        <label>Ціна, ₴<input id="p-price" type="number" min="0" step="0.01" required value="0"></label>
+        <label>Стара ціна, ₴<input id="p-old-price" type="number" min="0" step="0.01"></label>
+        <label>Кількість<input id="p-stock" type="number" min="0" step="1" value="0"></label>
+        <label>Артикул / SKU<input id="p-sku" maxlength="80"></label>
+        <label class="wide">Посилання на фото<input id="p-image" type="url" placeholder="https://..."></label>
+        <label class="wide">Опис<textarea id="p-description" rows="3"></textarea></label>
+      </div>
+      <div class="checks"><label><input id="p-active" type="checkbox"> Опублікувати на сайті</label><label><input id="p-featured" type="checkbox"> Рекомендований товар</label></div>
+      <div class="form-actions"><button class="btn primary" type="submit">Зберегти товар</button><button id="cancel-edit" class="btn secondary" type="button">Скасувати</button></div>
+      <p id="product-message" class="message"></p>
+    </form>
+    <div id="product-list" class="list"><p class="muted">Завантаження…</p></div>
+  </section>
+  <section id="orders-panel" class="panel" hidden><div class="section-head"><div><h2>Замовлення</h2><p class="muted">Перегляд заявок і оновлення статусів.</p></div><button id="refresh-orders" class="btn secondary">Оновити</button></div><div id="order-list" class="list"><p class="muted">Завантаження…</p></div></section>
+</section>
+<div id="global-message" class="global-message" role="status"></div>
+</main>
+<script type="module" src="./admin.js"></script>
+</body></html>
