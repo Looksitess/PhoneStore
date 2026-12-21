@@ -1,12 +1,16 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
 const $ = (s) => document.querySelector(s);
-const money = (n) => new Intl.NumberFormat("uk-UA",{style:"currency",currency:"UAH",maximumFractionDigits:0}).format(Number(n||0));
+let currency="UAH",usdRate=45.2247;
+const money = (n) => new Intl.NumberFormat("uk-UA",{style:"currency",currency,maximumFractionDigits:currency==="UAH"?0:2}).format(currency==="USD"?Number(n||0)/usdRate:Number(n||0));
+async function loadUsdRate(){try{const r=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json");if(!r.ok)throw new Error("rate");const d=await r.json();if(d?.[0]?.rate>0)usdRate=d[0].rate;}catch(e){console.warn("Не вдалося оновити курс НБУ; використовується довідковий курс 21.12.2026.");}}
 const esc = (s="") => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ready = SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
 const db = ready ? createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 let products=[],categories=[],cart=[];
 $("#year").textContent=new Date().getFullYear();
+const currencyButton=$("#currency-toggle");
+if(currencyButton)currencyButton.addEventListener("click",()=>{currency=currency==="UAH"?"USD":"UAH";currencyButton.textContent=currency==="UAH"?"Показати $":"Показати ₴";renderProducts();renderCart();});
 function toast(s){const n=$("#toast");n.textContent=s;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2200)}
 function renderCategories(){ $("#category").innerHTML='<option value="">Усі категорії</option>'+categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join(""); }
 function filtered(){const q=$("#search").value.toLocaleLowerCase("uk"),cat=$("#category").value,sort=$("#sort").value;let a=products.filter(p=>(!cat||p.category_id===cat)&&(!q||[p.name,p.brand,p.model,p.description].filter(Boolean).join(" ").toLocaleLowerCase("uk").includes(q)));if(sort==="low")a.sort((x,y)=>x.price-y.price);if(sort==="high")a.sort((x,y)=>y.price-x.price);if(sort==="name")a.sort((x,y)=>x.name.localeCompare(y.name,"uk"));if(sort==="featured")a.sort((x,y)=>Number(y.is_featured)-Number(x.is_featured));return a;}
@@ -19,4 +23,4 @@ function drawer(open){document.body.classList.toggle("cart-open",open)}
 $("#open-cart").onclick=()=>drawer(true);$("#close-cart").onclick=()=>drawer(false);$("#backdrop").onclick=()=>drawer(false);
 $("#checkout").onclick=()=>toast("Оформлення активуємо після перевірки авторизації та LiqPay test mode.");
 ["#search","#category","#sort"].forEach(s=>$(s).addEventListener("input",renderProducts));
-renderCart();load();
+renderCart();loadUsdRate().then(()=>{renderProducts();renderCart();});load();
