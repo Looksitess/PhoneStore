@@ -39,7 +39,7 @@
     </form>
     <div id="product-list" class="list"><p class="muted">Завантаження…</p></div>
   </section>
-  <section id="orders-panel" class="panel" hidden><div class="section-head"><div><h2>Замовлення</h2><p class="muted">Перегляд заявок і оновлення статусів.</p></div><button id="refresh-orders" class="btn secondary">Оновити</button></div><div id="order-list" class="list"><p class="muted">Завантаження…</p></div></section>
+  <section id="orders-panel" class="panel" hidden><div class="section-head"><div><h2>Замовлення</h2><p class="muted">Перегляд заявок і оновлення статусів.</p></div><button id="refresh-orders" class="btn secondary">Оновити</button></div><div class="order-tools"><input id="order-search" type="search" placeholder="Пошук: №, ім’я, телефон, email"><select id="order-filter-status" aria-label="Фільтр за статусом"><option value="">Усі статуси</option><option value="new">Нові</option><option value="confirmed">Підтверджені</option><option value="processing">В обробці</option><option value="shipped">Відправлені</option><option value="delivered">Доставлені</option><option value="cancelled">Скасовані</option></select><span id="order-count" class="muted" aria-live="polite"></span></div><div id="order-list" class="list"><p class="muted">Завантаження…</p></div></section>
 </section>
 <div id="global-message" class="global-message" role="status"></div>
 </main>
