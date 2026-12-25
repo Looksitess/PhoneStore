@@ -7,7 +7,7 @@
 <footer id="contacts"><h2>PhoneStore</h2><p>Смартфони та аксесуари</p><small>© <span id="year"></span> PhoneStore · <a href="./admin.html" style="color:inherit">Вхід для адміністратора</a></small></footer>
 <div id="backdrop" class="backdrop"></div><aside id="drawer" class="drawer"><div class="drawer-head"><h2>Кошик</h2><button id="close-cart">×</button></div><div id="cart-items" class="cart-items"></div><div class="total">Разом <strong id="total">0 ₴</strong></div><form id="checkout-form" class="checkout-form">
 <label>Ім’я та прізвище<input name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Ваше ім’я"></label>
-<label>Телефон<input name="phone" type="tel" autocomplete="tel" required pattern="\\+?[0-9 ()-]{7,30}" placeholder="+380..."></label>
+<label>Телефон<input name="phone" type="tel" autocomplete="tel" required pattern="[+]?[0-9 ()-]{7,30}" placeholder="+380..."></label>
 <label>Email (необов’язково)<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="name@example.com"></label>
 <label>Місто або населений пункт<input id="city-search" type="search" autocomplete="off" required maxlength="100" placeholder="Почніть вводити назву міста"></label>
 <div id="city-results" class="np-results" role="listbox" aria-label="Знайдені міста"></div>
