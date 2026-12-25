@@ -10,7 +10,7 @@ const db = ready ? createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 let products=[],categories=[],cart=[],citySearchTimer=null;
 const CART_STORAGE_KEY="phonestore-cart-v1";
 function persistCart(){try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart.map(item=>({id:item.p.id,qty:item.qty}))));}catch(error){console.warn("Не вдалося зберегти кошик у браузері.");}}
-function restoreCart(){try{const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||"[]");cart=Array.isArray(saved)?saved.flatMap(item=>{const p=products.find(product=>product.id===item?.id),qty=Number(item?.qty),maxQty=Math.min(10,Math.max(0,Number(p?.stock_quantity??0)));return p&&Number.isInteger(qty)&&qty>0&&maxQty>0?[{p,qty:Math.min(qty,maxQty)}]:[]}):[];}catch(error){cart=[];}persistCart();renderCart();}
+function restoreCart(){try{const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||"[]");cart=Array.isArray(saved)?saved.flatMap(item=>{const p=products.find(product=>product.id===item?.id),qty=Number(item?.qty),maxQty=10;return p&&Number.isInteger(qty)&&qty>0?[{p,qty:Math.min(qty,maxQty)}]:[]}):[];}catch(error){cart=[];}persistCart();renderCart();}
 $("#year").textContent=new Date().getFullYear();
 const currencyButton=$("#currency-toggle");
 if(currencyButton)currencyButton.addEventListener("click",()=>{currency=currency==="UAH"?"USD":"UAH";currencyButton.textContent=currency==="UAH"?"Показати $":"Показати ₴";renderProducts();renderCart();});
@@ -23,7 +23,7 @@ function renderProducts(){
   $("#products").innerHTML=a.length?a.map(p=>{
     const img=(p.product_images||[]).sort((x,y)=>x.sort_order-y.sort_order)[0]?.image_url;
     const stock=Math.max(0,Number(p.stock_quantity??0));
-    return '<article class="product"><div class="product-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="placeholder">'+esc((p.brand||p.name||"P").slice(0,1).toUpperCase())+'</div>')+'</div><div class="product-info"><div class="brand-name">'+esc(p.brand||"PhoneStore")+'</div><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(p.description||p.model||"Деталі моделі уточнюйте перед замовленням.")+'</p><p class="stock-note">'+(Number(p.price)>0?(stock>0?"В наявності: "+stock:"Немає в наявності"):"Наявність уточнюйте")+'</p><div class="product-bottom"><strong class="price">'+(Number(p.price)>0?money(p.price):'Ціну уточнюйте')+'</strong><button class="add" data-add="'+p.id+'" '+(stock>0?"":"disabled")+'>'+(stock>0?"До кошика":"Немає в наявності")+'</button></div></div></article>';
+    return '<article class="product"><div class="product-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="placeholder">'+esc((p.brand||p.name||"P").slice(0,1).toUpperCase())+'</div>')+'</div><div class="product-info"><div class="brand-name">'+esc(p.brand||"PhoneStore")+'</div><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(p.description||p.model||"Деталі моделі уточнюйте перед замовленням.")+'</p><p class="stock-note">'+(Number(p.price)>0?(stock>0?"В наявності: "+stock:"Під замовлення — підтвердимо наявність"):"Під замовлення — ціну та наявність підтвердимо")+'</p><div class="product-bottom"><strong class="price">'+(Number(p.price)>0?money(p.price):'Ціну уточнюйте')+'</strong><button class="add" data-add="'+p.id+'" '+(stock>0?"":"disabled")+'>'+(stock>0?"До кошика":"Замовити")+'</button></div></div></article>';
   }).join(""):'<div class="empty">Поки немає товарів. Додайте смартфони до таблиці products у Supabase — вони з’являться тут автоматично.</div>';
 }
 async function load(){if(!db){$("#status").textContent="Потрібен ключ Supabase";$("#products").innerHTML='<div class="empty">Додайте Publishable key у файл config.js, щоб завантажити каталог. Секретний ключ сюди не вставляйте.</div>';return;}const [c,p]=await Promise.all([db.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order"),db.from("products").select("id,category_id,name,brand,model,description,price,stock_quantity,is_featured,product_images(image_url,sort_order)").eq("is_active",true).order("created_at",{ascending:false})]);if(c.error||p.error){console.error(c.error||p.error);$("#status").textContent="Помилка каталогу";$("#products").innerHTML='<div class="empty">Перевірте доступ до таблиць categories і products у Supabase.</div>';return;}categories=c.data||[];products=p.data||[];renderCategories();restoreCart();renderProducts();}
@@ -32,14 +32,14 @@ function renderCart(){
   $("#count").textContent=n;
   const checkoutButton=$("#checkout");
   if(checkoutButton)checkoutButton.disabled=n===0;
-  $("#total").textContent=money(sum);
+  $("#total").textContent=cart.some(item=>Number(item.p.price)<=0)?"Уточнимо після підтвердження":money(sum);
   $("#cart-items").innerHTML=cart.length?cart.map(item=>{
-    const maxQty=Math.min(10,Math.max(0,Number(item.p.stock_quantity??0)));
-    return '<div class="cart-line"><div><b>'+esc(item.p.name)+'</b><br>'+money(item.p.price)+'</div><div class="qty"><button data-qty="'+item.p.id+'" data-d="-1">−</button>'+item.qty+'<button data-qty="'+item.p.id+'" data-d="1" '+(item.qty>=maxQty?"disabled":"")+' >+</button></div></div>';
+    const maxQty=10;
+    return '<div class="cart-line"><div><b>'+esc(item.p.name)+'</b><br>'+(Number(item.p.price)>0?money(item.p.price):"Ціну уточнимо")+'</div><div class="qty"><button data-qty="'+item.p.id+'" data-d="-1">−</button>'+item.qty+'<button data-qty="'+item.p.id+'" data-d="1" '+(item.qty>=maxQty?"disabled":"")+' >+</button></div></div>';
   }).join(""):'<p class="empty">Кошик поки порожній.</p>';
 }
-$("#products").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=products.find(x=>x.id===b.dataset.add);const x=cart.find(x=>x.p.id===p.id);const maxQty=Math.min(10,Math.max(0,Number(p.stock_quantity??0)));if(maxQty<1){toast("Товару немає в наявності");return;}if(x){if(x.qty>=maxQty){toast("До кошика вже додано всю доступну кількість.");return;}x.qty++;}else cart.push({p,qty:1});persistCart();renderCart();toast("Додано до кошика");});
-$("#cart-items").addEventListener("click",e=>{const b=e.target.closest("[data-qty]");if(!b)return;const x=cart.find(x=>x.p.id===b.dataset.qty);const maxQty=Math.min(10,Math.max(0,Number(x.p.stock_quantity??0)));if(Number(b.dataset.d)>0&&x.qty>=maxQty){toast("Більше немає в наявності.");return;}x.qty+=Number(b.dataset.d);if(x.qty<1)cart=cart.filter(y=>y!==x);persistCart();renderCart();});
+$("#products").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=products.find(x=>x.id===b.dataset.add);const x=cart.find(x=>x.p.id===p.id);const maxQty=10;if(x){if(x.qty>=maxQty){toast("Максимум 10 одиниць одного товару.");return;}x.qty++;}else cart.push({p,qty:1});persistCart();renderCart();toast("Додано до кошика");});
+$("#cart-items").addEventListener("click",e=>{const b=e.target.closest("[data-qty]");if(!b)return;const x=cart.find(x=>x.p.id===b.dataset.qty);const maxQty=10;if(Number(b.dataset.d)>0&&x.qty>=maxQty){toast("Максимум 10 одиниць одного товару.");return;}x.qty+=Number(b.dataset.d);if(x.qty<1)cart=cart.filter(y=>y!==x);persistCart();renderCart();});
 function drawer(open){document.body.classList.toggle("cart-open",open)}
 $("#open-cart").onclick=()=>drawer(true);$("#close-cart").onclick=()=>drawer(false);$("#backdrop").onclick=()=>drawer(false);
 const checkoutForm=$("#checkout-form");
@@ -94,7 +94,7 @@ checkoutForm.addEventListener("submit",async e=>{
     const response=await fetch(SUPABASE_URL+"/functions/v1/phone-store-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});
     const order=await response.json().catch(()=>({}));
     if(!response.ok||!order.ok)throw new Error(order.error||"Не вдалося створити замовлення.");
-    toast("Замовлення №"+order.order_number+" прийнято. Магазин зв’яжеться для підтвердження.");
+    toast("Запит №"+order.order_number+" прийнято. Магазин підтвердить ціну та наявність.");
     cart=[];persistCart();renderCart();checkoutForm.reset();cityResults.innerHTML="";resetWarehouse();drawer(false);
   }catch(error){toast(error.message||"Помилка оформлення");}
   finally{setCheckoutBusy(false);}
