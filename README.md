@@ -33,3 +33,8 @@
 ## GitHub Pages
 В Settings → Pages выбери Deploy from a branch, branch main, folder /(root), затем Save.
 После публикации адрес: https://looksitess.github.io/PhoneStore/
+
+## Відновлення пароля адміністратора
+- На сторінці `admin.html` натисніть «Забули пароль?» і вкажіть email адміністратора.
+- У Supabase Dashboard → Authentication → URL Configuration додайте до Redirect URLs адресу `https://atelier-adaptation.vercel.app/admin.html`.
+- Посилання з листа повертає на сторінку входу магазину, де можна задати новий пароль. Не надсилайте пароль або токени в чат.
