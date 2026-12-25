@@ -35,7 +35,8 @@ function renderCart(){
   $("#total").textContent=cart.some(item=>Number(item.p.price)<=0)?"Уточнимо після підтвердження":money(sum);
   $("#cart-items").innerHTML=cart.length?cart.map(item=>{
     const maxQty=10;
-    return '<div class="cart-line"><div><b>'+esc(item.p.name)+'</b><br>'+(Number(item.p.price)>0?money(item.p.price):"Ціну уточнимо")+'</div><div class="qty"><button data-qty="'+item.p.id+'" data-d="-1">−</button>'+item.qty+'<button data-qty="'+item.p.id+'" data-d="1" '+(item.qty>=maxQty?"disabled":"")+' >+</button></div></div>';
+    const img=(item.p.product_images||[]).sort((x,y)=>x.sort_order-y.sort_order)[0]?.image_url;
+    return '<div class="cart-line"><div class="cart-product">'+(img?'<img class="cart-thumb" src="'+esc(img)+'" alt="">':'<div class="cart-thumb cart-thumb-placeholder">P</div>')+'<div class="cart-product-info"><b>'+esc(item.p.name)+'</b><span>'+(Number(item.p.price)>0?money(item.p.price):"Ціну уточнимо")+'</span></div></div><div class="qty" aria-label="Кількість"><button type="button" data-qty="'+item.p.id+'" data-d="-1" aria-label="Зменшити кількість">−</button><strong>'+item.qty+'</strong><button type="button" data-qty="'+item.p.id+'" data-d="1" '+(item.qty>=maxQty?"disabled":"")+' aria-label="Збільшити кількість">+</button></div></div>';
   }).join(""):'<p class="empty">Кошик поки порожній.</p>';
 }
 $("#products").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=products.find(x=>x.id===b.dataset.add);const x=cart.find(x=>x.p.id===p.id);const maxQty=10;if(x){if(x.qty>=maxQty){toast("Максимум 10 одиниць одного товару.");return;}x.qty++;}else cart.push({p,qty:1});persistCart();renderCart();toast("Додано до кошика");});
