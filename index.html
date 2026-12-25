@@ -9,9 +9,12 @@
 <label>Ім’я та прізвище<input name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Ваше ім’я"></label>
 <label>Телефон<input name="phone" type="tel" autocomplete="tel" required pattern="\\+?[0-9 ()-]{7,30}" placeholder="+380..."></label>
 <label>Email (необов’язково)<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="name@example.com"></label>
-<label>Місто / населений пункт<input name="city" required maxlength="100" placeholder="Місто"></label>
-<label>Відділення або адреса доставки<input name="address" required maxlength="200" placeholder="Нова пошта, № відділення або адреса"></label>
+<label>Місто або населений пункт<input id="city-search" type="search" autocomplete="off" required maxlength="100" placeholder="Почніть вводити назву міста"></label>
+<div id="city-results" class="np-results" role="listbox" aria-label="Знайдені міста"></div>
+<input type="hidden" name="city" id="city-name"><input type="hidden" name="city_ref" id="city-ref">
+<label>Відділення або поштомат<select id="warehouse-select" name="warehouse" required disabled><option value="">Спочатку оберіть місто</option></select></label>
+<input type="hidden" name="warehouse_ref" id="warehouse-ref">
 <label>Коментар (необов’язково)<textarea name="comment" maxlength="500" rows="2" placeholder="Побажання до замовлення"></textarea></label>
-<div class="test-payment"><b>Оплата: LiqPay — тестовий режим</b><small>Це демонстраційний платіж. Реальні кошти списуватися не повинні. Оплата доступна після налаштування тестових ключів.</small></div>
-<button id="checkout" class="primary full" type="submit" disabled>Перейти до тестової оплати</button>
+<div class="test-payment"><b>Доставка: Нова пошта</b><small>Оберіть місто та відділення або поштомат. Оплату поки не підключено — замовлення буде передано магазину для підтвердження.</small></div>
+<button id="checkout" class="primary full" type="submit" disabled>Оформити замовлення</button>
 </form></aside><div id="toast" class="toast"></div><script type="module" src="./app.js"></script></body></html>
