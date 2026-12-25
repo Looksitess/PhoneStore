@@ -8,3 +8,5 @@
 .np-empty{margin:0;padding:8px 2px;color:var(--muted);font-size:11px;line-height:1.5}
 .checkout-form select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit;font-size:13px}
 .checkout-form select:disabled{background:#f4f5f8;color:#9299a6}
+
+.stock-note{margin:7px 0 2px;color:var(--muted);font-size:11px;line-height:1.3}.add:disabled{opacity:.5;cursor:not-allowed}
