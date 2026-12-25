@@ -8,17 +8,38 @@ const esc = (s="") => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 const ready = SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
 const db = ready ? createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 let products=[],categories=[],cart=[],citySearchTimer=null;
+const CART_STORAGE_KEY="phonestore-cart-v1";
+function persistCart(){try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart.map(item=>({id:item.p.id,qty:item.qty}))));}catch(error){console.warn("Не вдалося зберегти кошик у браузері.");}}
+function restoreCart(){try{const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||"[]");cart=Array.isArray(saved)?saved.flatMap(item=>{const p=products.find(product=>product.id===item?.id),qty=Number(item?.qty),maxQty=Math.min(10,Math.max(0,Number(p?.stock_quantity??0)));return p&&Number.isInteger(qty)&&qty>0&&maxQty>0?[{p,qty:Math.min(qty,maxQty)}]:[]}):[];}catch(error){cart=[];}persistCart();renderCart();}
 $("#year").textContent=new Date().getFullYear();
 const currencyButton=$("#currency-toggle");
 if(currencyButton)currencyButton.addEventListener("click",()=>{currency=currency==="UAH"?"USD":"UAH";currencyButton.textContent=currency==="UAH"?"Показати $":"Показати ₴";renderProducts();renderCart();});
 function toast(s){const n=$("#toast");n.textContent=s;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
 function renderCategories(){ $("#category").innerHTML='<option value="">Усі категорії</option>'+categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join(""); }
 function filtered(){const q=$("#search").value.toLocaleLowerCase("uk"),cat=$("#category").value,sort=$("#sort").value;let a=products.filter(p=>(!cat||p.category_id===cat)&&(!q||[p.name,p.brand,p.model,p.description].filter(Boolean).join(" ").toLocaleLowerCase("uk").includes(q)));if(sort==="low")a.sort((x,y)=>x.price-y.price);if(sort==="high")a.sort((x,y)=>y.price-x.price);if(sort==="name")a.sort((x,y)=>x.name.localeCompare(y.name,"uk"));if(sort==="featured")a.sort((x,y)=>Number(y.is_featured)-Number(x.is_featured));return a;}
-function renderProducts(){const a=filtered();$("#status").textContent=a.length+" моделей";$("#products").innerHTML=a.length?a.map(p=>{const img=(p.product_images||[]).sort((x,y)=>x.sort_order-y.sort_order)[0]?.image_url;return '<article class="product"><div class="product-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="placeholder">'+esc((p.brand||p.name||"P").slice(0,1).toUpperCase())+'</div>')+'</div><div class="product-info"><div class="brand-name">'+esc(p.brand||"PhoneStore")+'</div><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(p.description||p.model||"Деталі моделі уточнюйте перед замовленням.")+'</p><div class="product-bottom"><strong class="price">'+money(p.price)+'</strong><button class="add" data-add="'+p.id+'">До кошика</button></div></div></article>';}).join(""):'<div class="empty">Поки немає товарів. Додайте смартфони до таблиці products у Supabase — вони з’являться тут автоматично.</div>';}
-async function load(){if(!db){$("#status").textContent="Потрібен ключ Supabase";$("#products").innerHTML='<div class="empty">Додайте Publishable key у файл config.js, щоб завантажити каталог. Секретний ключ сюди не вставляйте.</div>';return;}const [c,p]=await Promise.all([db.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order"),db.from("products").select("id,category_id,name,brand,model,description,price,is_featured,product_images(image_url,sort_order)").eq("is_active",true).order("created_at",{ascending:false})]);if(c.error||p.error){console.error(c.error||p.error);$("#status").textContent="Помилка каталогу";$("#products").innerHTML='<div class="empty">Перевірте доступ до таблиць categories і products у Supabase.</div>';return;}categories=c.data||[];products=p.data||[];renderCategories();renderProducts();}
-function renderCart(){const n=cart.reduce((s,x)=>s+x.qty,0),sum=cart.reduce((s,x)=>s+Number(x.p.price)*x.qty,0);$("#count").textContent=n;const checkoutButton=$("#checkout");if(checkoutButton)checkoutButton.disabled=n===0;$("#total").textContent=money(sum);$("#cart-items").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><div><b>'+esc(x.p.name)+'</b><br>'+money(x.p.price)+'</div><div class="qty"><button data-qty="'+x.p.id+'" data-d="-1">−</button>'+x.qty+'<button data-qty="'+x.p.id+'" data-d="1">+</button></div></div>').join(""):'<p class="empty">Кошик поки порожній.</p>';}
-$("#products").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=products.find(x=>x.id===b.dataset.add);const x=cart.find(x=>x.p.id===p.id);if(x)x.qty++;else cart.push({p,qty:1});renderCart();toast("Додано до кошика");});
-$("#cart-items").addEventListener("click",e=>{const b=e.target.closest("[data-qty]");if(!b)return;const x=cart.find(x=>x.p.id===b.dataset.qty);x.qty+=Number(b.dataset.d);if(x.qty<1)cart=cart.filter(y=>y!==x);renderCart();});
+function renderProducts(){
+  const a=filtered();
+  $("#status").textContent=a.length+" моделей";
+  $("#products").innerHTML=a.length?a.map(p=>{
+    const img=(p.product_images||[]).sort((x,y)=>x.sort_order-y.sort_order)[0]?.image_url;
+    const stock=Math.max(0,Number(p.stock_quantity??0));
+    return '<article class="product"><div class="product-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="placeholder">'+esc((p.brand||p.name||"P").slice(0,1).toUpperCase())+'</div>')+'</div><div class="product-info"><div class="brand-name">'+esc(p.brand||"PhoneStore")+'</div><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(p.description||p.model||"Деталі моделі уточнюйте перед замовленням.")+'</p><p class="stock-note">'+(stock>0?"В наявності: "+stock:"Немає в наявності")+'</p><div class="product-bottom"><strong class="price">'+money(p.price)+'</strong><button class="add" data-add="'+p.id+'" '+(stock>0?"":"disabled")+'>'+(stock>0?"До кошика":"Немає в наявності")+'</button></div></div></article>';
+  }).join(""):'<div class="empty">Поки немає товарів. Додайте смартфони до таблиці products у Supabase — вони з’являться тут автоматично.</div>';
+}
+async function load(){if(!db){$("#status").textContent="Потрібен ключ Supabase";$("#products").innerHTML='<div class="empty">Додайте Publishable key у файл config.js, щоб завантажити каталог. Секретний ключ сюди не вставляйте.</div>';return;}const [c,p]=await Promise.all([db.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order"),db.from("products").select("id,category_id,name,brand,model,description,price,stock_quantity,is_featured,product_images(image_url,sort_order)").eq("is_active",true).order("created_at",{ascending:false})]);if(c.error||p.error){console.error(c.error||p.error);$("#status").textContent="Помилка каталогу";$("#products").innerHTML='<div class="empty">Перевірте доступ до таблиць categories і products у Supabase.</div>';return;}categories=c.data||[];products=p.data||[];renderCategories();restoreCart();renderProducts();}
+function renderCart(){
+  const n=cart.reduce((sum,item)=>sum+item.qty,0),sum=cart.reduce((total,item)=>total+Number(item.p.price)*item.qty,0);
+  $("#count").textContent=n;
+  const checkoutButton=$("#checkout");
+  if(checkoutButton)checkoutButton.disabled=n===0;
+  $("#total").textContent=money(sum);
+  $("#cart-items").innerHTML=cart.length?cart.map(item=>{
+    const maxQty=Math.min(10,Math.max(0,Number(item.p.stock_quantity??0)));
+    return '<div class="cart-line"><div><b>'+esc(item.p.name)+'</b><br>'+money(item.p.price)+'</div><div class="qty"><button data-qty="'+item.p.id+'" data-d="-1">−</button>'+item.qty+'<button data-qty="'+item.p.id+'" data-d="1" '+(item.qty>=maxQty?"disabled":"")+' >+</button></div></div>';
+  }).join(""):'<p class="empty">Кошик поки порожній.</p>';
+}
+$("#products").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=products.find(x=>x.id===b.dataset.add);const x=cart.find(x=>x.p.id===p.id);const maxQty=Math.min(10,Math.max(0,Number(p.stock_quantity??0)));if(maxQty<1){toast("Товару немає в наявності");return;}if(x){if(x.qty>=maxQty){toast("До кошика вже додано всю доступну кількість.");return;}x.qty++;}else cart.push({p,qty:1});persistCart();renderCart();toast("Додано до кошика");});
+$("#cart-items").addEventListener("click",e=>{const b=e.target.closest("[data-qty]");if(!b)return;const x=cart.find(x=>x.p.id===b.dataset.qty);const maxQty=Math.min(10,Math.max(0,Number(x.p.stock_quantity??0)));if(Number(b.dataset.d)>0&&x.qty>=maxQty){toast("Більше немає в наявності.");return;}x.qty+=Number(b.dataset.d);if(x.qty<1)cart=cart.filter(y=>y!==x);persistCart();renderCart();});
 function drawer(open){document.body.classList.toggle("cart-open",open)}
 $("#open-cart").onclick=()=>drawer(true);$("#close-cart").onclick=()=>drawer(false);$("#backdrop").onclick=()=>drawer(false);
 const checkoutForm=$("#checkout-form");
@@ -74,7 +95,7 @@ checkoutForm.addEventListener("submit",async e=>{
     const order=await response.json().catch(()=>({}));
     if(!response.ok||!order.ok)throw new Error(order.error||"Не вдалося створити замовлення.");
     toast("Замовлення №"+order.order_number+" прийнято. Магазин зв’яжеться для підтвердження.");
-    cart=[];renderCart();checkoutForm.reset();cityResults.innerHTML="";resetWarehouse();drawer(false);
+    cart=[];persistCart();renderCart();checkoutForm.reset();cityResults.innerHTML="";resetWarehouse();drawer(false);
   }catch(error){toast(error.message||"Помилка оформлення");}
   finally{setCheckoutBusy(false);}
 });
