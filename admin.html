@@ -4,15 +4,24 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827"><title>Адмін-панель — PhoneStore</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./admin.css">
+<link rel="stylesheet" href="./admin.css?v=reset-flow-1">
 </head>
 <body>
 <header class="top"><a class="brand" href="./">P <span>PhoneStore</span></a><a href="./" class="back">← На сайт</a></header>
 <main class="wrap">
 <section id="login-card" class="login-card">
   <p class="eyebrow">ЗАХИЩЕНИЙ ДОСТУП</p><h1>Адмін-панель</h1><p class="muted">Увійдіть до облікового запису адміністратора.</p>
-  <form id="login-form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Пароль<input id="password" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Увійти</button></form>
+  <form id="login-form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Пароль<div class="password-field"><input id="password" type="password" autocomplete="current-password" required><button id="toggle-password" class="password-toggle" type="button" aria-pressed="false">Показати</button></div></label><button class="btn primary" type="submit">Увійти</button></form><button id="forgot-password" class="text-button" type="button">Забули пароль?</button>
   <p id="login-message" class="message" role="status"></p><p class="hint">Реєстрація адміністраторів через сайт вимкнена.</p>
+</section>
+<section id="recovery-card" class="login-card" hidden>
+  <p class="eyebrow">ВІДНОВЛЕННЯ ДОСТУПУ</p><h1>Новий пароль</h1><p class="muted">Створіть новий пароль для облікового запису адміністратора.</p>
+  <form id="recovery-form">
+    <label>Новий пароль<div class="password-field"><input id="new-password" type="password" autocomplete="new-password" minlength="8" required><button id="toggle-new-password" class="password-toggle" type="button" aria-pressed="false">Показати</button></div></label>
+    <label>Повторіть пароль<input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn primary" type="submit">Зберегти новий пароль</button>
+  </form>
+  <p id="recovery-message" class="message" role="status"></p>
 </section>
 <section id="dashboard" hidden>
   <div class="dash-head"><div><p class="eyebrow">КЕРУВАННЯ МАГАЗИНОМ</p><h1>Адмін-панель</h1><p id="admin-email" class="muted"></p></div><button id="logout" class="btn secondary">Вийти</button></div>
@@ -43,5 +52,5 @@
 </section>
 <div id="global-message" class="global-message" role="status"></div>
 </main>
-<script type="module" src="./admin.js?v=login-error-2"></script>
+<script type="module" src="./admin.js?v=reset-flow-1"></script>
 </body></html>
