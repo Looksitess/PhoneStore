@@ -2,3 +2,9 @@
 .header-actions{display:flex;align-items:center;gap:10px}.header-actions .cart-btn{white-space:nowrap}@media(max-width:760px){header{padding:0 4vw}.header-actions{gap:6px}.header-actions .cart-btn{padding:9px 11px;font-size:12px}nav{gap:12px}}
 
 .checkout-form{display:grid;gap:12px;padding-top:12px}.checkout-form label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#4b5567}.checkout-form input,.checkout-form textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;resize:vertical}.test-payment{display:grid;gap:5px;padding:12px;border:1px solid #cbd6ff;border-radius:10px;background:#f4f6ff}.test-payment b{font-size:12px;color:#294bd0}.test-payment small{font-size:10px;line-height:1.5;color:#667187}.checkout-form .primary{margin-top:3px}
+.checkout-form .np-results{display:grid;gap:5px;max-height:180px;overflow:auto;margin-top:-7px}
+.np-result{width:100%;padding:10px 12px;text-align:left;border:1px solid var(--line);border-radius:8px;background:#f8faff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.np-result:hover{border-color:var(--blue);background:#eef2ff}
+.np-empty{margin:0;padding:8px 2px;color:var(--muted);font-size:11px;line-height:1.5}
+.checkout-form select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit;font-size:13px}
+.checkout-form select:disabled{background:#f4f5f8;color:#9299a6}
