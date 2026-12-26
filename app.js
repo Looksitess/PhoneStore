@@ -1,8 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
 const $ = (s) => document.querySelector(s);
-let currency="UAH",usdRate=45.2247;
-const money = (n) => new Intl.NumberFormat("uk-UA",{style:"currency",currency,maximumFractionDigits:currency==="UAH"?0:2}).format(currency==="USD"?Number(n||0)/usdRate:Number(n||0));
+let usdRate=45.2247;
+const money = (n) => {
+  const value=Number(n||0);
+  const uah=new Intl.NumberFormat("uk-UA",{maximumFractionDigits:0}).format(value)+" ₴";
+  const usd=new Intl.NumberFormat("en-US",{maximumFractionDigits:2,minimumFractionDigits:2}).format(value/usdRate)+" $";
+  return uah+" / "+usd;
+};
 async function loadUsdRate(){try{const r=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json");if(!r.ok)throw new Error("rate");const d=await r.json();if(d?.[0]?.rate>0)usdRate=d[0].rate;}catch(e){console.warn("Не вдалося оновити курс НБУ; використовується довідковий курс.");}}
 const esc = (s="") => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ready = SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
@@ -12,8 +17,6 @@ const CART_STORAGE_KEY="phonestore-cart-v1";
 function persistCart(){try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(cart.map(item=>({id:item.p.id,qty:item.qty}))));}catch(error){console.warn("Не вдалося зберегти кошик у браузері.");}}
 function restoreCart(){try{const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||"[]");cart=Array.isArray(saved)?saved.flatMap(item=>{const p=products.find(product=>product.id===item?.id),qty=Number(item?.qty),maxQty=10;return p&&Number.isInteger(qty)&&qty>0?[{p,qty:Math.min(qty,maxQty)}]:[]}):[];}catch(error){cart=[];}persistCart();renderCart();}
 $("#year").textContent=new Date().getFullYear();
-const currencyButton=$("#currency-toggle");
-if(currencyButton)currencyButton.addEventListener("click",()=>{currency=currency==="UAH"?"USD":"UAH";currencyButton.textContent=currency==="UAH"?"Показати $":"Показати ₴";renderProducts();renderCart();});
 function toast(s){const n=$("#toast");n.textContent=s;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
 function renderCategories(){ $("#category").innerHTML='<option value="">Усі категорії</option>'+categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join(""); }
 function filtered(){const q=$("#search").value.toLocaleLowerCase("uk"),cat=$("#category").value,sort=$("#sort").value;let a=products.filter(p=>(!cat||p.category_id===cat)&&(!q||[p.name,p.brand,p.model,p.sku,p.description].filter(Boolean).join(" ").toLocaleLowerCase("uk").includes(q)));if(sort==="low")a.sort((x,y)=>{const xp=Number(x.price)>0,yp=Number(y.price)>0;if(xp!==yp)return xp?-1:1;return Number(x.price)-Number(y.price);});if(sort==="high")a.sort((x,y)=>{const xp=Number(x.price)>0,yp=Number(y.price)>0;if(xp!==yp)return xp?-1:1;return Number(y.price)-Number(x.price);});if(sort==="name")a.sort((x,y)=>x.name.localeCompare(y.name,"uk"));if(sort==="featured")a.sort((x,y)=>Number(y.is_featured)-Number(x.is_featured));return a;}
