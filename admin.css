@@ -8,3 +8,7 @@
 .product-tools input,.product-tools select{margin:0}.product-tools span{font-size:12px}
 .stock-warning{margin-left:6px;background:#fff3d6;color:#8a5a00}
 @media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-tools{grid-template-columns:1fr}.product-tools span{font-size:12px}}
+
+
+/* SKU visibility in admin product and order lists */
+.item-sku{display:block;margin:5px 0 7px;color:#64748b;font-size:11px;font-weight:700;letter-spacing:.02em}.order-item-sku{display:inline-block;margin-left:4px;color:#64748b;font-size:11px;font-weight:700}
