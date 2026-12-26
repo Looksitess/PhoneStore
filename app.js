@@ -23,7 +23,7 @@ function renderProducts(){
   $("#products").innerHTML=a.length?a.map(p=>{
     const img=(p.product_images||[]).sort((x,y)=>x.sort_order-y.sort_order)[0]?.image_url;
     const stock=Math.max(0,Number(p.stock_quantity??0));
-    const modelNumber=(p.model||p.name||"").match(/\\d+/)?.[0]||"";
+    const modelNumber=(p.model||p.name||"").match(/\d+/)?.[0]||"";
     return '<article class="product"><div class="product-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="placeholder"><span>'+esc(p.brand||"PhoneStore")+'</span><b>'+esc(modelNumber||"PHONE")+'</b><small>ФОТО СКОРО</small></div>')+'</div><div class="product-info"><div class="brand-name">'+esc(p.brand||"PhoneStore")+'</div><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(p.description||p.model||"Деталі моделі уточнюйте перед замовленням.")+'</p><p class="stock-note">'+(Number(p.price)>0?(stock>0?"В наявності: "+stock:"Під замовлення — підтвердимо наявність"):"Під замовлення — ціну та наявність підтвердимо")+'</p><div class="product-bottom"><strong class="price">'+(Number(p.price)>0?money(p.price):'Ціну уточнюйте')+'</strong><button class="add" data-add="'+p.id+'">'+(stock>0?"До кошика":"Замовити")+'</button></div></div></article>';
   }).join(""):'<div class="empty">Поки немає товарів. Додайте смартфони до таблиці products у Supabase — вони з’являться тут автоматично.</div>';
 }
