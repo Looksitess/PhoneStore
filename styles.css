@@ -34,3 +34,36 @@
 .total strong{font-size:19px;color:#111827}
 .checkout-form{padding-top:10px}
 @media(max-width:600px){.drawer{width:100%;padding:20px 16px 16px}.cart-thumb{width:54px;height:60px;flex-basis:54px}.cart-line{gap:8px}.qty{gap:4px}.qty button{width:28px;height:28px}}
+
+
+/* Fix checkout drawer scrolling on mobile and short screens */
+.drawer{
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  min-height:0;
+}
+.drawer-head{flex:0 0 auto}
+.cart-items{
+  flex:0 0 auto;
+  max-height:22vh;
+  min-height:54px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.total{flex:0 0 auto}
+.checkout-form{
+  flex:0 0 auto;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+.checkout-form select{
+  min-height:46px;
+  scroll-margin-bottom:24px;
+}
+@media(max-height:760px){
+  .drawer{padding-top:14px;padding-bottom:14px}
+  .cart-items{max-height:16vh}
+  .checkout-form{gap:9px}
+}
