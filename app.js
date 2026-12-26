@@ -9,7 +9,20 @@ const money = (n) => {
   const usd=new Intl.NumberFormat("en-US",{maximumFractionDigits:2,minimumFractionDigits:2}).format(value/usdRate)+" $";
   return uah+" / "+usd;
 };
-async function loadUsdRate(){try{const r=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json");if(!r.ok)throw new Error("rate");const d=await r.json();if(d?.[0]?.rate>0)usdRate=d[0].rate;}catch(e){console.warn("Не вдалося оновити курс НБУ; використовується довідковий курс.");}}
+async function loadUsdRate(){
+  const label=$("#exchange-rate");
+  try{
+    const r=await fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json",{cache:"no-store"});
+    if(!r.ok)throw new Error("rate");
+    const d=await r.json();
+    if(!(d?.[0]?.rate>0))throw new Error("rate");
+    usdRate=Number(d[0].rate);
+    if(label)label.textContent="Курс НБУ: 1 $ = "+new Intl.NumberFormat("uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2}).format(usdRate)+" ₴";
+  }catch(e){
+    console.warn("Не вдалося оновити курс НБУ; використовується довідковий курс.");
+    if(label)label.textContent="Використовується резервний курс: 1 $ = "+new Intl.NumberFormat("uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2}).format(usdRate)+" ₴";
+  }
+}
 const esc = (s="") => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ready = SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
 const db = ready ? createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
