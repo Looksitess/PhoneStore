@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
 const $ = (s) => document.querySelector(s);
+// Prices are always displayed in UAH and USD together.
 let usdRate=45.2247;
 const money = (n) => {
   const value=Number(n||0);
