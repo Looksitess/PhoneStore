@@ -32,6 +32,7 @@ function persistCart(){try{localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(
 function restoreCart(){try{const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||"[]");cart=Array.isArray(saved)?saved.flatMap(item=>{const p=products.find(product=>product.id===item?.id),qty=Number(item?.qty),maxQty=10;return p&&Number.isInteger(qty)&&qty>0?[{p,qty:Math.min(qty,maxQty)}]:[]}):[];}catch(error){cart=[];}persistCart();renderCart();}
 $("#year").textContent=new Date().getFullYear();
 function toast(s){const n=$("#toast");n.textContent=s;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
+function clearCheckoutSuccess(){const box=$("#checkout-success");if(box){box.hidden=true;box.textContent="";}}
 function renderCategories(){ $("#category").innerHTML='<option value="">Усі категорії</option>'+categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join(""); }
 function filtered(){const q=$("#search").value.toLocaleLowerCase("uk"),cat=$("#category").value,sort=$("#sort").value;let a=products.filter(p=>(!cat||p.category_id===cat)&&(!q||[p.name,p.brand,p.model,p.sku,p.description].filter(Boolean).join(" ").toLocaleLowerCase("uk").includes(q)));if(sort==="low")a.sort((x,y)=>{const xp=Number(x.price)>0,yp=Number(y.price)>0;if(xp!==yp)return xp?-1:1;return Number(x.price)-Number(y.price);});if(sort==="high")a.sort((x,y)=>{const xp=Number(x.price)>0,yp=Number(y.price)>0;if(xp!==yp)return xp?-1:1;return Number(y.price)-Number(x.price);});if(sort==="name")a.sort((x,y)=>x.name.localeCompare(y.name,"uk"));if(sort==="featured")a.sort((x,y)=>Number(y.is_featured)-Number(x.is_featured));return a;}
 function renderProducts(){
@@ -56,7 +57,7 @@ function renderCart(){
     return '<div class="cart-line"><div class="cart-product">'+(img?'<img class="cart-thumb" src="'+esc(img)+'" alt="">':'<div class="cart-thumb cart-thumb-placeholder">P</div>')+'<div class="cart-product-info"><b>'+esc(item.p.name)+'</b><small class="cart-sku">Артикул: '+esc(item.p.sku||"не задано")+'</small><span>'+(Number(item.p.price)>0?money(item.p.price):"Ціну уточнимо")+'</span></div></div><div class="qty" aria-label="Кількість"><button type="button" data-qty="'+item.p.id+'" data-d="-1" aria-label="Зменшити кількість">−</button><strong>'+item.qty+'</strong><button type="button" data-qty="'+item.p.id+'" data-d="1" '+(item.qty>=maxQty?"disabled":"")+' aria-label="Збільшити кількість">+</button></div></div>';
   }).join(""):'<p class="empty">Кошик поки порожній.</p>';
 }
-$("#products").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const p=products.find(x=>x.id===b.dataset.add);const x=cart.find(x=>x.p.id===p.id);const maxQty=10;if(x){if(x.qty>=maxQty){toast("Максимум 10 одиниць одного товару.");return;}x.qty++;}else cart.push({p,qty:1});persistCart();renderCart();toast("Додано до кошика");});
+$("#products").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;clearCheckoutSuccess();const p=products.find(x=>x.id===b.dataset.add);const x=cart.find(x=>x.p.id===p.id);const maxQty=10;if(x){if(x.qty>=maxQty){toast("Максимум 10 одиниць одного товару.");return;}x.qty++;}else cart.push({p,qty:1});persistCart();renderCart();toast("Додано до кошика");});
 $("#cart-items").addEventListener("click",e=>{const b=e.target.closest("[data-qty]");if(!b)return;const x=cart.find(x=>x.p.id===b.dataset.qty);const maxQty=10;if(Number(b.dataset.d)>0&&x.qty>=maxQty){toast("Максимум 10 одиниць одного товару.");return;}x.qty+=Number(b.dataset.d);if(x.qty<1)cart=cart.filter(y=>y!==x);persistCart();renderCart();});
 function drawer(open){document.body.classList.toggle("cart-open",open)}
 $("#open-cart").onclick=()=>drawer(true);$("#close-cart").onclick=()=>drawer(false);$("#backdrop").onclick=()=>drawer(false);
@@ -103,6 +104,7 @@ function setCheckoutBusy(busy){const button=$("#checkout");button.disabled=busy|
 checkoutForm.addEventListener("submit",async e=>{
   e.preventDefault();
   if(!cart.length){toast("Кошик порожній");return;}
+  clearCheckoutSuccess();
   if(!checkoutForm.reportValidity())return;
   if(!cityRef.value||!warehouseRef.value){toast("Оберіть місто та відділення Нової пошти зі списку.");return;}
   setCheckoutBusy(true);
@@ -112,8 +114,10 @@ checkoutForm.addEventListener("submit",async e=>{
     const response=await fetch(SUPABASE_URL+"/functions/v1/phone-store-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});
     const order=await response.json().catch(()=>({}));
     if(!response.ok||!order.ok)throw new Error(order.error||"Не вдалося створити замовлення.");
-    toast("Запит №"+order.order_number+" прийнято. Магазин підтвердить ціну та наявність.");
-    cart=[];persistCart();renderCart();checkoutForm.reset();cityResults.innerHTML="";resetWarehouse();drawer(false);
+    const success=$("#checkout-success");
+    if(success){success.textContent="Заявку №"+order.order_number+" прийнято. Магазин зв’яжеться з вами для підтвердження ціни, наявності та деталей доставки.";success.hidden=false;}
+    cart=[];persistCart();renderCart();checkoutForm.reset();cityResults.innerHTML="";resetWarehouse();drawer(true);
+    success?.scrollIntoView({behavior:"smooth",block:"nearest"});
   }catch(error){toast(error.message||"Помилка оформлення");}
   finally{setCheckoutBusy(false);}
 });
