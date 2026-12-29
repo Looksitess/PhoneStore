@@ -18,9 +18,11 @@ async function loadUsdRate(){
     if(!(d?.[0]?.rate>0))throw new Error("rate");
     usdRate=Number(d[0].rate);
     if(label)label.textContent="Курс НБУ: 1 $ = "+new Intl.NumberFormat("uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2}).format(usdRate)+" ₴";
+    return true;
   }catch(e){
-    console.warn("Не вдалося оновити курс НБУ; використовується довідковий курс.");
+    console.warn("Не вдалося оновити курс НБУ; використовується резервний курс.");
     if(label)label.textContent="Використовується резервний курс: 1 $ = "+new Intl.NumberFormat("uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2}).format(usdRate)+" ₴";
+    return false;
   }
 }
 const esc = (s="") => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -122,4 +124,8 @@ checkoutForm.addEventListener("submit",async e=>{
   finally{setCheckoutBusy(false);}
 });
 ["#search","#category","#sort"].forEach(s=>$(s).addEventListener("input",renderProducts));
-renderCart();loadUsdRate().then(()=>{renderProducts();renderCart();});load();
+renderCart();
+loadUsdRate().then(()=>{renderProducts();renderCart();});
+// Refresh the official NBU USD rate every 6 hours while the shop remains open.
+setInterval(async()=>{if(document.visibilityState==="visible"&&await loadUsdRate()){renderProducts();renderCart();}},6*60*60*1000);
+load();
